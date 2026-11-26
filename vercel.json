@@ -1,8 +1,7 @@
 {
-  "framework": "container",
   "crons": [
     {
-      "path": "/api/cron/expire-donations",
+      "path": "/api/cron",
       "schedule": "0 * * * *"
     }
   ]
