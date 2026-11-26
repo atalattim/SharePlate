@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Donation' : 'New Donation')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('new', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit Donation' : 'New Donation', ${user})}"></header>
+        <main class="content">
+            <div class="welcome-row">
+                <div>
+                    <h1 th:text="${isEdit} ? 'Edit Donation Listing' : 'Publish Surplus Food Donation'">Publish Surplus</h1>
+                    <p>Provide accurate quantity, servings, and expiry details so NGOs can claim safely.</p>
+                </div>
+                <a th:href="@{/donor/dashboard}" class="btn btn-ghost">← Back to Dashboard</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="panel">
+                <form th:action="${isEdit} ? @{/donor/donations/{id}/edit(id=${donationId})} : @{/donor/donations}"
+                      th:object="${donationRequest}" method="post" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="foodName">Food Name *</label>
+                            <input id="foodName" th:field="*{foodName}" type="text" required placeholder="e.g., Vegetable Biryani Trays">
+                            <span class="field-error" th:if="${#fields.hasErrors('foodName')}" th:errors="*{foodName}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="category">Category *</label>
+                            <select id="category" th:field="*{category}" required>
+                                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="quantityKg">Quantity (kg) *</label>
+                            <input id="quantityKg" th:field="*{quantityKg}" type="number" step="0.1" min="0.1" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('quantityKg')}" th:errors="*{quantityKg}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="servings">Available Servings *</label>
+                            <input id="servings" th:field="*{servings}" type="number" min="1" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('servings')}" th:errors="*{servings}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="preparedAt">Prepared Date &amp; Time (IST) *</label>
+                            <input id="preparedAt" name="preparedAt" type="datetime-local" required
+                                   th:value="${donationRequest.preparedAt != null ? #temporals.format(donationRequest.preparedAt, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                            <span class="field-error" th:if="${#fields.hasErrors('preparedAt')}" th:errors="*{preparedAt}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="expiresAt">Expiry Date &amp; Time (IST) *</label>
+                            <input id="expiresAt" name="expiresAt" type="datetime-local" required
+                                   th:value="${donationRequest.expiresAt != null ? #temporals.format(donationRequest.expiresAt, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                            <span class="field-error" th:if="${#fields.hasErrors('expiresAt')}" th:errors="*{expiresAt}"></span>
+                        </div>
+                        <div class="field span-2">
+                            <label for="pickupAddress">Pickup Address *</label>
+                            <input id="pickupAddress" th:field="*{pickupAddress}" type="text" required placeholder="Street, Area, Bengaluru">
+                            <span class="field-error" th:if="${#fields.hasErrors('pickupAddress')}" th:errors="*{pickupAddress}"></span>
+                        </div>
+                        <div class="field span-2">
+                            <label for="description">Food Description &amp; Handling Notes</label>
+                            <textarea id="description" th:field="*{description}" rows="3" placeholder="Packaging, allergens, vegetarian/non-veg details..."></textarea>
+                        </div>
+                        <div class="field span-2">
+                            <label for="imageFile">Food Photo (Optional · PNG/JPG/WEBP · Max 2 MB)</label>
+                            <input id="imageFile" name="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+                        <a th:href="@{/donor/dashboard}" class="btn btn-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Save Changes' : 'Publish Donation'">Publish</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

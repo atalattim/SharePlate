@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="auth-story">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark">SP</span>
+            <div>SharePlate<small>Good Food. Shared Future.</small></div>
+        </a>
+        <div>
+            <h1>Join the Food Rescue Network.</h1>
+            <p>Register as a Food Donor, NGO / Charity, or Volunteer to start redistributing surplus meals across your city.</p>
+        </div>
+        <div style="font-size:12px;color:#A9C5B5;">Ramaiah University of Applied Sciences · CSC203B</div>
+    </div>
+    <div class="auth-panel">
+        <div class="auth-form">
+            <a th:href="@{/}" style="font-size:12px;color:var(--muted);font-weight:700;display:inline-block;margin-bottom:18px;">← Back to Home</a>
+            <h2>Create Account</h2>
+            <p>Fill in your details below to get started.</p>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+                <div class="field">
+                    <label for="fullName">Full Name</label>
+                    <input id="fullName" th:field="*{fullName}" type="text" required placeholder="e.g., Ananya Rao">
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <input id="email" th:field="*{email}" type="email" required placeholder="ananya@example.org">
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" th:field="*{password}" type="password" required minlength="6" placeholder="Min 6 chars">
+                        <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="role">Account Role</label>
+                        <select id="role" th:field="*{role}" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.name()}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="organisation">Organisation / Restaurant</label>
+                        <input id="organisation" th:field="*{organisation}" type="text" placeholder="Optional">
+                    </div>
+                    <div class="field">
+                        <label for="city">City</label>
+                        <input id="city" th:field="*{city}" type="text" required placeholder="Bengaluru">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="phone">Contact Phone</label>
+                    <input id="phone" th:field="*{phone}" type="text" placeholder="+91-98XXXXXXXX">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+            </form>
+
+            <p style="margin-top:16px;text-align:center;font-size:13px;color:var(--muted);">
+                Already registered? <a th:href="@{/login}" style="color:var(--emerald);font-weight:700;">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

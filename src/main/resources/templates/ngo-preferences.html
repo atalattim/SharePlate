@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NGO Preferences')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('preferences', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('NGO Preferences', ${user})}"></header>
+        <main class="content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Smart Match Preferences</h1>
+                    <p>Configure your NGO's preferred food categories, serving capacity, and service areas.</p>
+                </div>
+                <a th:href="@{/ngo/dashboard}" class="btn btn-ghost">← Back to Browse</a>
+            </div>
+            <div class="panel">
+                <form th:action="@{/ngo/preferences}" method="post">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="preferredServings">Required Serving Quantity *</label>
+                            <input id="preferredServings" name="preferredServings" type="number" min="1" required th:value="${profile.preferredServings}">
+                        </div>
+                        <div class="field">
+                            <label for="serviceArea">Service Area / Neighbourhoods</label>
+                            <input id="serviceArea" name="serviceArea" type="text" th:value="${profile.serviceArea}" placeholder="e.g., Indiranagar, Koramangala, Bengaluru">
+                        </div>
+                        <div class="field span-2">
+                            <label>Preferred Food Categories</label>
+                            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;">
+                                <label th:each="cat : ${allCategories}" style="display:flex;align-items:center;gap:6px;font-weight:500;">
+                                    <input type="checkbox" name="categories" th:value="${cat}"
+                                           th:checked="${#lists.contains(selectedCategories, cat)}" style="width:auto;">
+                                    <span th:text="${cat}">Category</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+                        <button type="submit" class="btn btn-primary">Save Preferences</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

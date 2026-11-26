@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donor Dashboard')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Donor Dashboard', ${user})}"></header>
+        <main class="content">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="welcome-row">
+                <div>
+                    <h1 th:text="'Welcome, ' + ${user.fullName}">Welcome, Donor</h1>
+                    <p th:text="${(user.organisation != null ? user.organisation + ' · ' : '') + 'Manage surplus food listings & track redistribution'}"></p>
+                </div>
+                <div class="welcome-actions">
+                    <a th:href="@{/donor/donations/new}" class="btn btn-primary">+ New Donation</a>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">A</div><span class="stat-tag">Live</span></div>
+                    <div class="stat-num" th:text="${activeCount}">0</div>
+                    <div class="stat-label">Active Available Listings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">P</div><span class="stat-tag">In Transit</span></div>
+                    <div class="stat-num" th:text="${claimedCount}">0</div>
+                    <div class="stat-label">Claimed / Awaiting Delivery</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">D</div><span class="stat-tag">Completed</span></div>
+                    <div class="stat-num" th:text="${deliveredCount}">0</div>
+                    <div class="stat-label">Successfully Delivered</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">S</div><span class="stat-tag">Impact</span></div>
+                    <div class="stat-num" th:text="${totalServings}">0</div>
+                    <div class="stat-label">Total Servings Contributed</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Your Food Donation Listings</h3>
+                        <p>All timestamps displayed in India Standard Time (IST)</p>
+                    </div>
+                    <a th:href="@{/donor/donations/new}" class="btn btn-secondary btn-sm">+ Publish Surplus</a>
+                </div>
+
+                <div class="table-scroll" th:if="${!#lists.isEmpty(donations)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Category</th>
+                            <th>Qty / Servings</th>
+                            <th>Expires (IST)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${donations}">
+                            <td>
+                                <strong th:text="${d.foodName}">Food</strong>
+                                <div style="font-size:11px;color:var(--muted);" th:text="${d.pickupAddress}">Address</div>
+                            </td>
+                            <td th:text="${d.category}">Category</td>
+                            <td th:text="${d.quantityKg + ' kg · ' + d.servings + ' servings'}">10 kg</td>
+                            <td th:text="${T(com.shareplate.util.TimeUtil).formatIst(d.expiresAt)}">Expiry</td>
+                            <td>
+                                <span class="badge" th:classappend="${'badge-' + d.status.name().toLowerCase()}" th:text="${d.status}">AVAILABLE</span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:6px;">
+                                    <a th:href="@{/donations/{id}(id=${d.id})}" class="btn btn-ghost btn-sm">View</a>
+                                    <a th:if="${d.status.name() == 'AVAILABLE'}" th:href="@{/donor/donations/{id}/edit(id=${d.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                                    <form th:if="${d.status.name() == 'AVAILABLE' or d.status.name() == 'CLAIMED'}"
+                                          th:action="@{/donor/donations/{id}/cancel(id=${d.id})}" method="post"
+                                          data-confirm="Cancel this donation listing?">
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(donations)}">
+                    <strong>No donations published yet</strong>
+                    Click "+ New Donation" to list your first surplus food batch.
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

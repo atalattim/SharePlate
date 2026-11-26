@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div style="min-height:100vh;display:grid;place-items:center;padding:24px;">
+    <div class="panel" style="max-width:480px;width:100%;text-align:center;">
+        <div class="eyebrow" th:text="'HTTP ' + ${statusCode != null ? statusCode : 500}">Error</div>
+        <h2 style="font-family:var(--head);color:var(--forest);margin:14px 0 8px;" th:text="${errorTitle != null ? errorTitle : 'Unexpected Error'}">Error</h2>
+        <p style="color:var(--muted);margin:0 0 20px;" th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred.'}"></p>
+        <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# SharePlate Deployment & Verification Log
+
+1. **Maven Build & Executable JAR:**
+   - Verified `.\mvnw.cmd clean package` -> `BUILD SUCCESS`, producing `target/shareplate-1.0.0.jar`.
+2. **Automated Test Suite (JUnit 5 + Mockito + MockMvc):**
+   - Executed 25 automated tests (`SmartMatchingServiceTest` [4] + `SharePlateIntegrationTest` [21]).
+   - Result: 25 passed, 0 failed, 0 skipped (using `test` profile with H2 in MySQL compatibility mode).
+   - Full log saved in `logs/test-results.txt`.
+3. **Local Spring Boot Execution & End-to-End Browser Verification:**
+   - Started `java -jar target/shareplate-1.0.0.jar --spring.profiles.active=demo --server.port=8080`.
+   - Verified `/actuator/health` returned HTTP 200.
+   - Executed complete E2E workflow in headless Chrome via Playwright: Landing -> Register -> Login -> Donor Create Donation -> NGO Smart Match & Claim -> Admin Assign Volunteer -> Volunteer Confirm Pickup & Delivery -> Impact Charts -> Activity History -> Mobile Views.
+   - Captured 18 genuine browser screenshots in `screenshots/`.
+4. **Docker & Live Vercel Production Deployment:**
+   - `Dockerfile`, `Dockerfile.vercel`, `.dockerignore`, `vercel.json`, `application-prod.properties`, and `.env.example` are created and configured.
+   - **Not Executed in This Environment:** `docker` CLI, `vercel` CLI, Cloud MySQL 8.4 credentials, and S3 object storage credentials are not present on this local Windows machine, so live Docker image build and public Vercel HTTPS deployment were not executed here.

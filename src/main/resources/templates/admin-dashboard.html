@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Administrator Control', ${user})}"></header>
+        <main class="content">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="welcome-row">
+                <div>
+                    <h1>Platform Operations &amp; Governance</h1>
+                    <p>Monitor donations, assign volunteers to claimed batches, manage users, and export reports.</p>
+                </div>
+                <div class="welcome-actions">
+                    <a th:href="@{/admin/export/donations.csv}" class="btn btn-secondary">Export Donations CSV</a>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">T</div><span class="stat-tag">Total</span></div>
+                    <div class="stat-num" th:text="${impact.totalDonations}">0</div>
+                    <div class="stat-label">Total Donations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">A</div><span class="stat-tag">Available</span></div>
+                    <div class="stat-num" th:text="${impact.pendingDonations}">0</div>
+                    <div class="stat-label">Pending Available</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">D</div><span class="stat-tag">Delivered</span></div>
+                    <div class="stat-num" th:text="${impact.successfulDeliveries}">0</div>
+                    <div class="stat-label">Completed Deliveries</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">E</div><span class="stat-tag">Expired</span></div>
+                    <div class="stat-num" th:text="${impact.expiredDonations}">0</div>
+                    <div class="stat-label">Expired Listings</div>
+                </div>
+            </div>
+
+            <div class="panel" th:if="${!#lists.isEmpty(claimedDonations)}">
+                <div class="panel-head">
+                    <div>
+                        <h3>Pending Volunteer Assignment (Claimed by NGOs)</h3>
+                        <p>Assign an active volunteer to dispatch pickup and delivery.</p>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Servings</th>
+                            <th>Pickup Address</th>
+                            <th>Assign Volunteer</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${claimedDonations}">
+                            <td th:text="${d.foodName}">Food</td>
+                            <td th:text="${d.servings}">40</td>
+                            <td th:text="${d.pickupAddress}">Address</td>
+                            <td>
+                                <form th:action="@{/admin/donations/{id}/assign(id=${d.id})}" method="post" style="display:flex;gap:8px;align-items:center;">
+                                    <select name="volunteerId" required style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;">
+                                        <option th:each="v : ${volunteers}" th:value="${v.id}" th:text="${v.fullName + ' (' + v.city + ')'}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>All Donations</h3>
+                    <form th:action="@{/admin/dashboard}" method="get" style="display:flex;gap:8px;">
+                        <select name="status" class="filter-select" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;">
+                            <option value="ALL" th:selected="${selectedStatus == 'ALL'}">All Statuses</option>
+                            <option value="AVAILABLE" th:selected="${selectedStatus == 'AVAILABLE'}">AVAILABLE</option>
+                            <option value="CLAIMED" th:selected="${selectedStatus == 'CLAIMED'}">CLAIMED</option>
+                            <option value="VOLUNTEER_ASSIGNED" th:selected="${selectedStatus == 'VOLUNTEER_ASSIGNED'}">VOLUNTEER_ASSIGNED</option>
+                            <option value="PICKED_UP" th:selected="${selectedStatus == 'PICKED_UP'}">PICKED_UP</option>
+                            <option value="DELIVERED" th:selected="${selectedStatus == 'DELIVERED'}">DELIVERED</option>
+                            <option value="EXPIRED" th:selected="${selectedStatus == 'EXPIRED'}">EXPIRED</option>
+                            <option value="CANCELLED" th:selected="${selectedStatus == 'CANCELLED'}">CANCELLED</option>
+                        </select>
+                        <button type="submit" class="btn btn-ghost btn-sm">Filter</button>
+                    </form>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Category</th>
+                            <th>Donor</th>
+                            <th>Servings</th>
+                            <th>Expires (IST)</th>
+                            <th>Status</th>
+                            <th>View</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${donations}">
+                            <td th:text="${d.foodName}">Food</td>
+                            <td th:text="${d.category}">Category</td>
+                            <td th:text="${d.donor.fullName}">Donor</td>
+                            <td th:text="${d.servings}">40</td>
+                            <td th:text="${T(com.shareplate.util.TimeUtil).formatIst(d.expiresAt)}">Expiry</td>
+                            <td><span class="badge" th:classappend="${'badge-' + d.status.name().toLowerCase()}" th:text="${d.status}">STATUS</span></td>
+                            <td><a th:href="@{/donations/{id}(id=${d.id})}" class="btn btn-ghost btn-sm">Details</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>Registered Users</h3>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Organisation</th>
+                            <th>City</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td th:text="${u.fullName}">Name</td>
+                            <td th:text="${u.email}">Email</td>
+                            <td th:text="${u.role}">ROLE</td>
+                            <td th:text="${u.organisation != null ? u.organisation : '-'}">Org</td>
+                            <td th:text="${u.city}">City</td>
+                            <td><span class="badge" th:classappend="${u.enabled ? 'badge-available' : 'badge-cancelled'}" th:text="${u.enabled ? 'ACTIVE' : 'DISABLED'}">ACTIVE</span></td>
+                            <td>
+                                <form th:if="${u.id != user.id}" th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post">
+                                    <button type="submit" class="btn btn-ghost btn-sm" th:text="${u.enabled ? 'Disable' : 'Enable'}">Toggle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

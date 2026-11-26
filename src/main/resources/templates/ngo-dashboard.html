@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NGO Dashboard')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('NGO Smart Match', ${user})}"></header>
+        <main class="content">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="welcome-row">
+                <div>
+                    <h1 th:text="${user.organisation != null ? user.organisation : user.fullName}">NGO Dashboard</h1>
+                    <p th:text="'Target: ' + ${profile.preferredServings} + ' servings · Service Area: ' + ${profile.serviceArea != null ? profile.serviceArea : user.city}"></p>
+                </div>
+                <div class="welcome-actions">
+                    <a th:href="@{/ngo/preferences}" class="btn btn-secondary">Configure Preferences</a>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h3>Available Donations &amp; Smart Match Recommendations</h3>
+                        <p>Weighted score: Category 35% · Servings 25% · Expiry Urgency 25% · Pickup 15% (logistical aid only; does not certify food safety)</p>
+                    </div>
+                </div>
+
+                <form th:action="@{/ngo/dashboard}" method="get" class="filter-bar">
+                    <input type="text" name="q" th:value="${q}" placeholder="Search food or location..." style="flex:1;min-width:180px;">
+                    <select name="category">
+                        <option value="ALL" th:selected="${selectedCategory == 'ALL'}">All Categories</option>
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${selectedCategory == c}"></option>
+                    </select>
+                    <select name="urgency">
+                        <option value="ALL" th:selected="${selectedUrgency == 'ALL'}">All Urgency</option>
+                        <option value="CRITICAL" th:selected="${selectedUrgency == 'CRITICAL'}">Critical (≤ 3h)</option>
+                        <option value="URGENT" th:selected="${selectedUrgency == 'URGENT'}">Urgent (≤ 8h)</option>
+                        <option value="NORMAL" th:selected="${selectedUrgency == 'NORMAL'}">Normal</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                </form>
+
+                <div class="donation-grid" th:if="${!#lists.isEmpty(matches)}">
+                    <div class="donation-card" th:each="m : ${matches}">
+                        <div class="donation-visual">
+                            <img th:if="${m.donation.photoUrl != null}" th:src="${m.donation.photoUrl}" alt="Food photo">
+                            <span th:if="${m.donation.photoUrl == null}" th:text="${m.donation.category}">Category</span>
+                            <span class="badge" th:classappend="${'badge-' + m.urgencyBadge.toLowerCase()}" th:text="${m.remainingTimeText}">4h left</span>
+                        </div>
+                        <div class="donation-body">
+                            <h3 th:text="${m.donation.foodName}">Food Name</h3>
+                            <p th:text="${m.donation.description}">Description</p>
+                            <div class="donation-meta">
+                                <span th:text="${m.donation.servings + ' servings'}">40 servings</span>
+                                <span th:text="${m.donation.quantityKg + ' kg'}">10 kg</span>
+                                <span th:text="${m.donation.pickupAddress}">Address</span>
+                            </div>
+
+                            <div class="match-box">
+                                <div class="match-head">
+                                    <span>Smart Match Score</span>
+                                    <span th:text="${m.totalScore + '%'}">88%</span>
+                                </div>
+                                <div class="match-track">
+                                    <div class="match-fill" th:style="'width:' + ${m.totalScore} + '%'"></div>
+                                </div>
+                                <div class="match-factors">
+                                    <span th:text="'Cat: ' + ${m.categoryScore}">Cat: 35</span>
+                                    <span th:text="'Serv: ' + ${m.servingScore}">Serv: 25</span>
+                                    <span th:text="'Urg: ' + ${m.urgencyScore}">Urg: 18</span>
+                                    <span th:text="'Pick: ' + ${m.pickupScore}">Pick: 15</span>
+                                </div>
+                                <div class="match-explain" th:text="${m.explanation}">Explanation</div>
+                            </div>
+
+                            <div style="display:flex;gap:8px;margin-top:auto;">
+                                <a th:href="@{/donations/{id}(id=${m.donation.id})}" class="btn btn-ghost btn-sm" style="flex:1;">Details</a>
+                                <form th:action="@{/ngo/donations/{id}/claim(id=${m.donation.id})}" method="post" style="flex:1;">
+                                    <button type="submit" class="btn btn-emerald btn-sm" style="width:100%;">Claim</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(matches)}">
+                    <strong>No matching available donations</strong>
+                    Try adjusting your search filters or check back shortly.
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>Your Claimed Donations &amp; Delivery Tracking</h3>
+                </div>
+                <div class="table-scroll" th:if="${!#lists.isEmpty(myClaims)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Servings</th>
+                            <th>Donor</th>
+                            <th>Status</th>
+                            <th>Claimed At (IST)</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${myClaims}">
+                            <td th:text="${c.donation.foodName}">Food</td>
+                            <td th:text="${c.donation.servings}">40</td>
+                            <td th:text="${c.donation.donor.organisation != null ? c.donation.donor.organisation : c.donation.donor.fullName}">Donor</td>
+                            <td><span class="badge" th:classappend="${'badge-' + c.donation.status.name().toLowerCase()}" th:text="${c.donation.status}">CLAIMED</span></td>
+                            <td th:text="${T(com.shareplate.util.TimeUtil).formatIst(c.claimedAt)}">Time</td>
+                            <td><a th:href="@{/donations/{id}(id=${c.donation.id})}" class="btn btn-ghost btn-sm">Track</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(myClaims)}">No claimed donations yet.</div>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

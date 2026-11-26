@@ -1,0 +1,14 @@
+target/
+.git/
+.gitignore
+screenshots/
+reports/
+documentation/
+logs/
+uploads/
+data/
+*.md
+*.docx
+*.pdf
+*.zip
+.env

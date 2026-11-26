@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Activity History')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('activity', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Activity History', ${user})}"></header>
+        <main class="content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Platform Activity &amp; Audit Trail</h1>
+                    <p>Immutable chronological log of registrations, claims, assignments, pickups, deliveries, and expiries.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="activity-list" th:if="${!#lists.isEmpty(logs)}">
+                    <div class="activity-item" th:each="log : ${logs}">
+                        <div class="activity-mark">✓</div>
+                        <div style="flex:1;">
+                            <strong th:text="${log.action}" style="color:var(--forest);">ACTION</strong>
+                            <div style="font-size:12px;color:var(--charcoal);" th:text="${log.detail}">Detail</div>
+                            <small style="color:var(--muted);" th:text="${(log.actorName != null ? log.actorName : 'System') + ' (' + (log.actorRole != null ? log.actorRole : 'SYSTEM') + ') · ' + T(com.shareplate.util.TimeUtil).formatIst(log.createdAt)}"></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(logs)}">No activity logs recorded yet.</div>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

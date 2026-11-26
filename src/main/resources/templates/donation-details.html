@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donation Details')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Donation Details', ${user})}"></header>
+        <main class="content">
+            <div class="welcome-row">
+                <div>
+                    <h1 th:text="${donation.foodName}">Donation Details</h1>
+                    <p th:text="${donation.category + ' · ' + donation.servings + ' servings (' + donation.quantityKg + ' kg)'}"></p>
+                </div>
+                <a th:href="@{/dashboard}" class="btn btn-ghost">← Back to Dashboard</a>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>Redistribution Workflow Status</h3>
+                    <span class="badge" th:classappend="${'badge-' + donation.status.name().toLowerCase()}" th:text="${donation.status}">STATUS</span>
+                </div>
+                <div class="progress-steps">
+                    <div class="step done"><div class="step-dot">1</div><small>Created</small></div>
+                    <div class="step" th:classappend="${donation.status.name() == 'CLAIMED' or donation.status.name() == 'VOLUNTEER_ASSIGNED' or donation.status.name() == 'PICKED_UP' or donation.status.name() == 'DELIVERED' ? 'done' : ''}"><div class="step-dot">2</div><small>Claimed</small></div>
+                    <div class="step" th:classappend="${donation.status.name() == 'VOLUNTEER_ASSIGNED' or donation.status.name() == 'PICKED_UP' or donation.status.name() == 'DELIVERED' ? 'done' : ''}"><div class="step-dot">3</div><small>Volunteer Assigned</small></div>
+                    <div class="step" th:classappend="${donation.status.name() == 'PICKED_UP' or donation.status.name() == 'DELIVERED' ? 'done' : ''}"><div class="step-dot">4</div><small>Picked Up</small></div>
+                    <div class="step" th:classappend="${donation.status.name() == 'DELIVERED' ? 'done' : ''}"><div class="step-dot">5</div><small>Delivered</small></div>
+                </div>
+            </div>
+
+            <div class="panel-grid">
+                <div class="panel">
+                    <div class="panel-head"><h3>Listing Information</h3></div>
+                    <div th:if="${donation.photoUrl != null}" style="margin-bottom:14px;">
+                        <img th:src="${donation.photoUrl}" alt="Food photo" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;">
+                    </div>
+                    <p style="margin:0 0 12px;color:var(--muted);" th:text="${donation.description}">Description</p>
+                    <p><strong>Pickup Address:</strong> <span th:text="${donation.pickupAddress}"></span></p>
+                    <p><strong>Prepared At:</strong> <span th:text="${T(com.shareplate.util.TimeUtil).formatIst(donation.preparedAt)}"></span></p>
+                    <p><strong>Expires At:</strong> <span th:text="${T(com.shareplate.util.TimeUtil).formatIst(donation.expiresAt)}"></span> (<span th:text="${remainingTime}"></span>)</p>
+                    <p><strong>Donor:</strong> <span th:text="${donation.donor.fullName + (donation.donor.organisation != null ? ' (' + donation.donor.organisation + ')' : '')}"></span></p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h3>Coordination &amp; Tracking</h3></div>
+                    <div th:if="${matchResult != null}" class="match-box">
+                        <div class="match-head">
+                            <span>Smart Match Compatibility</span>
+                            <span th:text="${matchResult.totalScore + '%'}">90%</span>
+                        </div>
+                        <div class="match-track"><div class="match-fill" th:style="'width:' + ${matchResult.totalScore} + '%'"></div></div>
+                        <div class="match-explain" th:text="${matchResult.explanation}"></div>
+                    </div>
+
+                    <p th:if="${claim != null}">
+                        <strong>Claimed by NGO:</strong>
+                        <span th:text="${claim.ngo.user.organisation != null ? claim.ngo.user.organisation : claim.ngo.user.fullName}"></span>
+                        <br><small style="color:var(--muted);" th:text="'Claimed at ' + ${T(com.shareplate.util.TimeUtil).formatIst(claim.claimedAt)}"></small>
+                    </p>
+                    <p th:if="${assignment != null}">
+                        <strong>Assigned Volunteer:</strong>
+                        <span th:text="${assignment.volunteer.user.fullName}"></span>
+                        <br><small style="color:var(--muted);" th:text="'Assigned at ' + ${T(com.shareplate.util.TimeUtil).formatIst(assignment.assignedAt)}"></small>
+                    </p>
+                    <p th:if="${pickupDelivery != null and pickupDelivery.pickupConfirmedAt != null}">
+                        <strong>Pickup Confirmed:</strong>
+                        <span th:text="${T(com.shareplate.util.TimeUtil).formatIst(pickupDelivery.pickupConfirmedAt)}"></span>
+                    </p>
+                    <p th:if="${pickupDelivery != null and pickupDelivery.deliveryConfirmedAt != null}">
+                        <strong>Delivery Confirmed:</strong>
+                        <span th:text="${T(com.shareplate.util.TimeUtil).formatIst(pickupDelivery.deliveryConfirmedAt)}"></span>
+                    </p>
+
+                    <div th:if="${user.role.name() == 'NGO' and donation.status.name() == 'AVAILABLE'}" style="margin-top:14px;">
+                        <form th:action="@{/ngo/donations/{id}/claim(id=${donation.id})}" method="post">
+                            <button type="submit" class="btn btn-emerald" style="width:100%;">Claim This Donation</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+</body>
+</html>

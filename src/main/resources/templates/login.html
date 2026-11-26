@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="auth-story">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark">SP</span>
+            <div>SharePlate<small>Good Food. Shared Future.</small></div>
+        </a>
+        <div>
+            <h1>Coordinate Surplus Food with Zero Friction.</h1>
+            <p>Sign in to publish food donations, review Smart Match NGO recommendations, dispatch volunteers, or monitor community impact.</p>
+        </div>
+        <div style="font-size:12px;color:#A9C5B5;">Protected by Spring Security · BCrypt · Persistent JDBC Sessions</div>
+    </div>
+    <div class="auth-panel">
+        <div class="auth-form">
+            <a th:href="@{/}" style="font-size:12px;color:var(--muted);font-weight:700;display:inline-block;margin-bottom:22px;">← Back to Home</a>
+            <h2>Welcome back</h2>
+            <p>Sign in with your SharePlate account credentials.</p>
+
+            <div th:if="${param.error}" class="alert alert-error">Invalid email or password, or your account is disabled.</div>
+            <div th:if="${param.logout}" class="alert alert-success">You have been signed out securely.</div>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <input id="email" name="email" type="email" required placeholder="you@example.com">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+            </form>
+
+            <div class="demo-box">
+                <strong>Quick Demo Accounts (Local / Academic Demo Only)</strong>
+                <div class="demo-row">
+                    <span>Donor: <code>donor@shareplate.demo</code></span>
+                    <button type="button" class="demo-fill-btn" data-email="donor@shareplate.demo" data-password="donor123">Fill Donor</button>
+                </div>
+                <div class="demo-row">
+                    <span>NGO: <code>ngo@shareplate.demo</code></span>
+                    <button type="button" class="demo-fill-btn" data-email="ngo@shareplate.demo" data-password="ngo123">Fill NGO</button>
+                </div>
+                <div class="demo-row">
+                    <span>Volunteer: <code>volunteer@shareplate.demo</code></span>
+                    <button type="button" class="demo-fill-btn" data-email="volunteer@shareplate.demo" data-password="volunteer123">Fill Volunteer</button>
+                </div>
+                <div class="demo-row">
+                    <span>Admin: <code>admin@shareplate.demo</code></span>
+                    <button type="button" class="demo-fill-btn" data-email="admin@shareplate.demo" data-password="admin123">Fill Admin</button>
+                </div>
+            </div>
+
+            <p style="margin-top:18px;text-align:center;font-size:13px;color:var(--muted);">
+                New to SharePlate? <a th:href="@{/register}" style="color:var(--emerald);font-weight:700;">Create an account</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

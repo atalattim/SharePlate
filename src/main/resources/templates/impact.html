@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Community Impact')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar('impact', ${user})}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Community Impact', ${user})}"></header>
+        <main class="content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Community Impact Analytics</h1>
+                    <p>Live metrics computed directly from database donation and delivery records (no hardcoded statistics).</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">D</div><span class="stat-tag">Total</span></div>
+                    <div class="stat-num" th:text="${impact.totalDonations}">0</div>
+                    <div class="stat-label">Total Donations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">S</div><span class="stat-tag">Offered</span></div>
+                    <div class="stat-num" th:text="${impact.totalServingsDonated}">0</div>
+                    <div class="stat-label">Total Servings Donated</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">R</div><span class="stat-tag">Delivered</span></div>
+                    <div class="stat-num" th:text="${impact.totalServingsRedistributed}">0</div>
+                    <div class="stat-label">Servings Redistributed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon">W</div><span class="stat-tag">Queue</span></div>
+                    <div class="stat-num" th:text="${impact.awaitingPickup}">0</div>
+                    <div class="stat-label">Awaiting Pickup</div>
+                </div>
+            </div>
+
+            <div class="panel-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Servings by Food Category</h3>
+                            <p>Live distribution across active and completed donations</p>
+                        </div>
+                    </div>
+                    <div style="height:280px;position:relative;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Monthly Redistribution Trend</h3>
+                            <p>Servings recorded per month</p>
+                        </div>
+                    </div>
+                    <div style="height:280px;position:relative;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<nav th:replace="~{fragments/layout :: mobileBottom(${user})}"></nav>
+
+<script th:inline="javascript">
+document.addEventListener('DOMContentLoaded', () => {
+    const catMap = /*[[${impact.categoryDistribution}]]*/ {};
+    const trendMap = /*[[${impact.monthlyTrends}]]*/ {};
+
+    const catCtx = document.getElementById('categoryChart');
+    if (catCtx && window.Chart) {
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(catMap),
+                datasets: [{
+                    data: Object.values(catMap),
+                    backgroundColor: ['#123C32', '#16866A', '#D8A85A', '#4B749F', '#77827B', '#A3C9B6']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    const trendCtx = document.getElementById('trendChart');
+    if (trendCtx && window.Chart) {
+        new Chart(trendCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(trendMap),
+                datasets: [{
+                    label: 'Servings',
+                    data: Object.values(trendMap),
+                    backgroundColor: '#16866A',
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+});
+</script>
+</body>
+</html>

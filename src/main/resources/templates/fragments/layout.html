@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | SharePlate'">SharePlate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<aside th:fragment="sidebar(activeTab, user)" id="appSidebar" class="sidebar">
+    <a th:href="@{/}" class="brand">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/>
+                <path d="M8 12h8M12 8v8"/>
+            </svg>
+        </span>
+        <div>
+            SharePlate
+            <small>Good Food. Shared Future.</small>
+        </div>
+    </a>
+
+    <div class="side-label">Workspace</div>
+    <a th:if="${user.role.name() == 'DONOR'}" th:href="@{/donor/dashboard}" th:classappend="${activeTab == 'dashboard' ? 'active' : ''}" class="side-link">Donor Dashboard</a>
+    <a th:if="${user.role.name() == 'DONOR'}" th:href="@{/donor/donations/new}" th:classappend="${activeTab == 'new' ? 'active' : ''}" class="side-link">New Donation</a>
+
+    <a th:if="${user.role.name() == 'NGO'}" th:href="@{/ngo/dashboard}" th:classappend="${activeTab == 'dashboard' ? 'active' : ''}" class="side-link">Smart Match &amp; Browse</a>
+    <a th:if="${user.role.name() == 'NGO'}" th:href="@{/ngo/preferences}" th:classappend="${activeTab == 'preferences' ? 'active' : ''}" class="side-link">NGO Preferences</a>
+
+    <a th:if="${user.role.name() == 'VOLUNTEER'}" th:href="@{/volunteer/dashboard}" th:classappend="${activeTab == 'dashboard' ? 'active' : ''}" class="side-link">My Assignments</a>
+
+    <a th:if="${user.role.name() == 'ADMIN'}" th:href="@{/admin/dashboard}" th:classappend="${activeTab == 'dashboard' ? 'active' : ''}" class="side-link">Admin Control</a>
+    <a th:if="${user.role.name() == 'ADMIN'}" th:href="@{/admin/export/donations.csv}" class="side-link">Export CSV</a>
+
+    <div class="side-label">Insights</div>
+    <a th:href="@{/impact}" th:classappend="${activeTab == 'impact' ? 'active' : ''}" class="side-link">Community Impact</a>
+    <a th:href="@{/activity}" th:classappend="${activeTab == 'activity' ? 'active' : ''}" class="side-link">Activity History</a>
+
+    <div class="sidebar-bottom">
+        <div class="profile-mini">
+            <div class="profile-avatar" th:text="${#strings.substring(user.fullName,0,1)}">U</div>
+            <div>
+                <strong th:text="${user.fullName}">User</strong>
+                <small th:text="${user.role.name() + ' · ' + user.city}">ROLE</small>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post" style="margin-top:8px;">
+            <button type="submit" class="side-link" style="color:#F5B7B1;">Sign Out</button>
+        </form>
+    </div>
+</aside>
+
+<header th:fragment="topbar(breadcrumb, user)" class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <button id="mobileMenuBtn" type="button" class="mobile-menu" aria-label="Toggle Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="crumb">SharePlate / <b th:text="${breadcrumb}">Dashboard</b></div>
+    </div>
+    <div class="top-actions">
+        <a th:href="@{/impact}" class="btn btn-ghost btn-sm">Impact</a>
+        <div class="profile-avatar" th:text="${#strings.substring(user.fullName,0,1)}">U</div>
+    </div>
+</header>
+
+<nav th:fragment="mobileBottom(user)" class="mobile-bottom">
+    <a th:href="@{/dashboard}">Dashboard</a>
+    <a th:if="${user.role.name() == 'DONOR'}" th:href="@{/donor/donations/new}">Donate</a>
+    <a th:if="${user.role.name() == 'NGO'}" th:href="@{/ngo/preferences}">Preferences</a>
+    <a th:href="@{/impact}">Impact</a>
+    <a th:href="@{/activity}">Activity</a>
+</nav>
+</html>

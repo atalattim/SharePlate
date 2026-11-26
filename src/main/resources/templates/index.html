@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Good Food. Shared Future.')}"></head>
+<body>
+<nav class="public-nav">
+    <a th:href="@{/}" class="brand">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/>
+                <path d="M8 12h8M12 8v8"/>
+            </svg>
+        </span>
+        <div>SharePlate<small>Good Food. Shared Future.</small></div>
+    </a>
+    <div class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">Stakeholders</a>
+        <a href="#featured">Live Listings</a>
+        <a href="#impact">Impact</a>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/login}" class="btn btn-ghost">Sign In</a>
+        <a th:href="@{/register}" class="btn btn-primary">Get Started</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Surplus Food Redistribution Platform</span>
+        <h1>Turn Surplus Meals into <span>Shared Hope.</span></h1>
+        <p>SharePlate connects restaurants, hotels, and hostels with verified NGOs and volunteer fleets in real time — preventing avoidable food waste with Smart Matching, expiry tracking, and end-to-end delivery transparency.</p>
+        <div class="hero-actions">
+            <a th:href="@{/register}" class="btn btn-primary">Donate Food Now</a>
+            <a th:href="@{/login}" class="btn btn-secondary">Find Donations (NGO)</a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="visual-frame">
+            <div class="plate"></div>
+            <div class="food"></div>
+            <div class="visual-label">
+                <strong>Smart Match Engine</strong>
+                <span>35% Category · 25% Servings · 25% Urgency · 15% Pickup</span>
+            </div>
+        </div>
+        <div class="floating-card top">
+            <b th:text="${impact.totalServingsRedistributed + ' Servings'}">40 Servings</b>
+            <span>Redistributed Safely</span>
+        </div>
+        <div class="floating-card bottom">
+            <b th:text="${impact.pendingDonations + ' Active'}">3 Active</b>
+            <span>Available Near You</span>
+        </div>
+    </div>
+</section>
+
+<div id="impact" class="trust-strip">
+    <div class="trust-item"><strong th:text="${impact.totalDonations}">0</strong><span>Total Donations Logged</span></div>
+    <div class="trust-item"><strong th:text="${impact.totalServingsDonated}">0</strong><span>Total Servings Offered</span></div>
+    <div class="trust-item"><strong th:text="${impact.totalServingsRedistributed}">0</strong><span>Servings Delivered</span></div>
+    <div class="trust-item"><strong th:text="${impact.successfulDeliveries}">0</strong><span>Completed Deliveries</span></div>
+</div>
+
+<section id="how-it-works" class="section">
+    <div class="section-head">
+        <span class="eyebrow">Workflow</span>
+        <h2>How SharePlate Coordinates Every Meal</h2>
+        <p>A strict, transaction-safe 5-stage redistribution lifecycle from surplus kitchen to community table.</p>
+    </div>
+    <div class="how-grid">
+        <div class="how-card">
+            <div class="how-number">01</div>
+            <h3>Publish &amp; Track Expiry</h3>
+            <p>Food donors list surplus meals with quantity, servings, preparation time, and IST expiry windows.</p>
+        </div>
+        <div class="how-card">
+            <div class="how-number">02</div>
+            <h3>Smart Match &amp; Claim</h3>
+            <p>NGOs receive weighted compatibility scores (0–100) and claim listings with database-level duplicate prevention.</p>
+        </div>
+        <div class="how-card">
+            <div class="how-number">03</div>
+            <h3>Assign &amp; Deliver</h3>
+            <p>Administrators dispatch volunteers who confirm pickup and delivery with timestamped audit logs.</p>
+        </div>
+    </div>
+</section>
+
+<section id="roles" class="section" style="padding-top:10px;">
+    <div class="section-head">
+        <span class="eyebrow">Stakeholders</span>
+        <h2>Built for Every Role in the Ecosystem</h2>
+    </div>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">D</div>
+            <h3>Food Donors</h3>
+            <p>Restaurants, hotels, and hostels publish surplus food in under 60 seconds and track real-time impact.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">N</div>
+            <h3>NGOs &amp; Charities</h3>
+            <p>Configure preferred categories and serving targets to discover urgent, high-fit donations first.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">V</div>
+            <h3>Volunteers &amp; Admins</h3>
+            <p>Coordinated pickup/delivery confirmations, user governance, and one-click CSV reporting.</p>
+        </div>
+    </div>
+</section>
+
+<section id="featured" class="section" style="padding-top:10px;">
+    <div class="section-head">
+        <span class="eyebrow">Live Marketplace</span>
+        <h2>Currently Available Donations</h2>
+    </div>
+    <div class="donation-grid" th:if="${!#lists.isEmpty(featuredDonations)}">
+        <div class="donation-card" th:each="d : ${featuredDonations}">
+            <div class="donation-visual">
+                <img th:if="${d.photoUrl != null}" th:src="${d.photoUrl}" alt="Food image">
+                <span th:if="${d.photoUrl == null}" th:text="${d.category}">Prepared Meals</span>
+                <span class="badge badge-available" th:text="${d.status}">AVAILABLE</span>
+            </div>
+            <div class="donation-body">
+                <h3 th:text="${d.foodName}">Food Name</h3>
+                <p th:text="${d.description}">Description</p>
+                <div class="donation-meta">
+                    <span th:text="${d.servings + ' servings'}">40 servings</span>
+                    <span th:text="${d.quantityKg + ' kg'}">10 kg</span>
+                    <span th:text="${d.pickupAddress}">Address</span>
+                </div>
+                <a th:href="@{/login}" class="btn btn-secondary btn-sm">Sign In as NGO to Claim</a>
+            </div>
+        </div>
+    </div>
+    <div class="empty-state" th:if="${#lists.isEmpty(featuredDonations)}">
+        <strong>No active listings right now</strong>
+        Sign in as a Donor to publish a new surplus food donation.
+    </div>
+</section>
+
+<section class="section" style="padding-top:10px;">
+    <div class="section-head">
+        <span class="eyebrow">Demonstration Feedback</span>
+        <h2>Community Perspectives (Demo Testimonials)</h2>
+    </div>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <p>"SharePlate turned our daily banquet surplus into structured, traceable meals for local shelters." — <strong>GreenLeaf Bistro (Demo)</strong></p>
+        </div>
+        <div class="feature-card">
+            <p>"Smart Match saves our coordinators hours by surfacing urgent meals that match our capacity." — <strong>HopeKitchen Foundation (Demo)</strong></p>
+        </div>
+        <div class="feature-card">
+            <p>"Clear pickup instructions and step-by-step confirmation keep every delivery accountable." — <strong>SharePlate Fleet (Demo)</strong></p>
+        </div>
+    </div>
+</section>
+
+<div class="cta-band">
+    <div>
+        <h2>Ready to Reduce Food Waste?</h2>
+        <p>Join SharePlate as a Food Donor, NGO, or Volunteer and start redistributing surplus meals today.</p>
+    </div>
+    <a th:href="@{/register}" class="btn">Create Free Account</a>
+</div>
+
+<footer class="footer">
+    <div class="brand">SharePlate — Good Food. Shared Future.</div>
+    <div>Java 21 · Spring Boot · MySQL 8.4 · Vercel Container Ready · CSC203B Academic Project</div>
+</footer>
+</body>
+</html>
